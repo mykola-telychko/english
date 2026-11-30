@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Typing Tetris</title>
+  <title>Typing Tetris + Speed Equalizer + Voice</title>
   <style>
     * {
       box-sizing: border-box;
@@ -19,14 +19,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      height: 100vh;
-      overflow: hidden;
+      min-height: 100vh;
+      padding: 20px 0;
+      overflow: auto;
     }
 
-    /* Панель рахунку */
     .header {
-      width: 800px;
-      max-width: 95vw;
+      width: 1200px;
+      max-width: calc(100vw - 32px);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -35,6 +35,8 @@
       border-radius: 10px 10px 0 0;
       border: 1px solid #333;
       border-bottom: none;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .scoreboard {
@@ -48,6 +50,23 @@
     .controls {
       display: flex;
       gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .theme-select {
+      background: #252526;
+      color: #ffffff;
+      border: 1px solid #444;
+      border-radius: 5px;
+      padding: 8px 34px 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .theme-select:focus {
+      border-color: #2979ff;
     }
 
     button, .file-label {
@@ -65,22 +84,85 @@
       background: #1565c0;
     }
 
+    button.muted {
+      background: #424242;
+    }
+
     input[type="file"] {
       display: none;
     }
 
-    /* Ігрове поле */
+    /* Horizontal Speed Equalizer */
+    .speed-bar {
+      width: 1200px;
+      max-width: calc(100vw - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #1a1a1a;
+      padding: 10px 25px;
+      border-left: 1px solid #333;
+      border-right: 1px solid #333;
+      border-top: 1px solid #2a2a2a;
+      font-size: 0.95rem;
+    }
+
+    .speed-label {
+      white-space: nowrap;
+      color: #cfcfcf;
+    }
+
+    .speed-value {
+      font-weight: bold;
+      color: #4fc3f7;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    input[type="range"].horizontal-eq {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 10px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #00bcd4 0%, #2979ff 30%, #4caf50 60%, #ff9800 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].horizontal-eq::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2979ff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].horizontal-eq::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #2979ff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
     #game-area {
       position: relative;
-      width: 800px;
-      max-width: 95vw;
-      height: 500px;
+      width: 1200px;
+      max-width: calc(100vw - 32px);
+      height: 620px;
       background: #181818;
       border: 1px solid #333;
       overflow: hidden;
     }
 
-    /* Падаюча фраза */
     .falling-phrase {
       position: absolute;
       left: 50%;
@@ -105,10 +187,9 @@
       color: #e0e0e0;
     }
 
-    /* Поле вводу */
     .input-container {
-      width: 800px;
-      max-width: 95vw;
+      width: 1200px;
+      max-width: calc(100vw - 32px);
       background: #1e1e1e;
       padding: 15px;
       border-radius: 0 0 10px 10px;
@@ -144,39 +225,132 @@
       Score (correct <span id="correct-count" class="correct">0</span> incorrect <span id="incorrect-count" class="incorrect">0</span>)
     </div>
     <div class="controls">
+      <button id="voice-btn" title="Toggle voice pronunciation">🔊 Voice: On</button>
+      <select id="theme-select" class="theme-select" aria-label="Select phrase theme" title="Phrase theme">
+        <option value="everyday">Everyday</option>
+        <option value="travel">Travel</option>
+        <option value="work">Work</option>
+        <option value="technology">Technology</option>
+        <option value="food">Food</option>
+        <option value="nature">Nature</option>
+        <option value="learning">Learning</option>
+        <option value="custom" disabled>Custom JSON</option>
+      </select>
       <label class="file-label">
-        Завантажити JSON
+        Load JSON
         <input type="file" id="json-upload" accept=".json">
       </label>
-      <button id="start-btn">Старт / Рестарт</button>
+      <button id="start-btn">Start / Restart</button>
     </div>
+  </div>
+
+  <div class="speed-bar">
+    <span class="speed-label">Speed (!) (0.1x – 2.5x):</span>
+    <input
+      type="range"
+      id="speed-slider"
+      class="horizontal-eq"
+      min="0.1"
+      max="2.5"
+      step="0.1"
+      value="1.0"
+      aria-label="Falling speed multiplier"
+    >
+    <span id="speed-display" class="speed-value">1.0x</span>
   </div>
 
   <div id="game-area"></div>
 
   <div class="input-container">
-    <input type="text" id="typing-input" placeholder="Натисніть 'Старт' і друкуйте фразу..." disabled autocomplete="off" spellcheck="false">
+    <input type="text" id="typing-input" placeholder="Click 'Start / Restart' and type the phrase..." disabled autocomplete="off" spellcheck="false">
   </div>
 
   <script>
-    // Запасний масив фраз (якщо файл відкрито без сервера)
-    let phrases = [
-      "Hello world",
-      "Time is money",
-      "Practice makes perfect",
-      "Never give up on your dreams",
-      "The quick brown fox jumps over the lazy dog",
-      "Actions speak louder than words",
-      "Knowledge is power",
-      "Better late than never"
-    ];
+    const themePhrases = {
+      everyday: [
+        "Hello world",
+        "Time is money",
+        "Practice makes perfect",
+        "Never give up on your dreams",
+        "Actions speak louder than words",
+        "Knowledge is power",
+        "Better late than never",
+        "The early bird catches the worm"
+      ],
+      travel: [
+        "Where is the nearest station",
+        "I would like to book a room",
+        "How much does the ticket cost",
+        "Could you show me the way",
+        "My flight arrives in the evening",
+        "I have a reservation under my name",
+        "Please keep this for me",
+        "Which platform does the train leave from"
+      ],
+      work: [
+        "We have a meeting at noon",
+        "Please send me the report",
+        "I will finish it by Friday",
+        "The project is ahead of schedule",
+        "Can we discuss this tomorrow",
+        "Please review the latest changes",
+        "Our team needs to meet the deadline",
+        "The client approved the proposal"
+      ],
+      technology: [
+        "The application needs to be updated",
+        "Please check the internet connection",
+        "My password has been changed",
+        "The server is temporarily unavailable",
+        "We found a problem in the code",
+        "The device is fully charged",
+        "Please save your work before restarting",
+        "The latest update includes new features"
+      ],
+      food: [
+        "I would like a table for two",
+        "The soup is delicious",
+        "Could we see the menu",
+        "I am allergic to nuts",
+        "Please add a little more sugar",
+        "Breakfast is served at eight",
+        "Would you like a drink",
+        "The recipe is easy to follow"
+      ],
+      nature: [
+        "The sun is shining brightly",
+        "We walked through the forest",
+        "The river flows into the sea",
+        "Birds are singing in the trees",
+        "The mountain is covered with snow",
+        "The garden is full of flowers",
+        "We watched the sunset together",
+        "A cool breeze came from the ocean"
+      ],
+      learning: [
+        "I am practicing English every day",
+        "Reading helps improve vocabulary",
+        "Let me think about the answer",
+        "Could you explain that again",
+        "Mistakes are part of learning",
+        "I take notes during the lesson",
+        "Consistency is more important than speed",
+        "We learn by asking questions"
+      ]
+    };
+
+    let phrases = [...themePhrases.everyday];
 
     const gameArea = document.getElementById('game-area');
     const typingInput = document.getElementById('typing-input');
     const correctDisplay = document.getElementById('correct-count');
     const incorrectDisplay = document.getElementById('incorrect-count');
     const startBtn = document.getElementById('start-btn');
+    const voiceBtn = document.getElementById('voice-btn');
     const jsonUpload = document.getElementById('json-upload');
+    const themeSelect = document.getElementById('theme-select');
+    const speedSlider = document.getElementById('speed-slider');
+    const speedDisplay = document.getElementById('speed-display');
 
     let correctScore = 0;
     let incorrectScore = 0;
@@ -184,8 +358,88 @@
     let animationFrameId = null;
     let lastTimestamp = 0;
     let isPlaying = false;
+    let voiceEnabled = true;
+    let speedMultiplier = parseFloat(speedSlider.value);
+    let activeUtterance = null;
+    let speechTimerId = null;
+    let speechRequestId = 0;
 
-    // Спроба автоматично завантажити phrases.json (працює на локальному/веб-сервері)
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    function speakPhrase(text) {
+      if (!('speechSynthesis' in window) || !voiceEnabled) return;
+
+      const synth = window.speechSynthesis;
+      const requestId = ++speechRequestId;
+
+      if (speechTimerId !== null) {
+        clearTimeout(speechTimerId);
+        speechTimerId = null;
+      }
+
+      synth.cancel();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      activeUtterance = utterance;
+
+      utterance.lang = 'en-US';
+      utterance.rate = 0.95;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
+
+      const voices = synth.getVoices();
+      const enVoice =
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang.toLowerCase().startsWith('en'));
+      if (enVoice) utterance.voice = enVoice;
+
+      utterance.onend = () => {
+        if (activeUtterance === utterance) activeUtterance = null;
+      };
+
+      utterance.onerror = (event) => {
+        console.warn('SpeechSynthesis error:', event.error);
+        if (activeUtterance === utterance) activeUtterance = null;
+      };
+
+      // Chromium can ignore a fresh utterance if cancel() and speak() happen in the same turn.
+      speechTimerId = setTimeout(() => {
+        speechTimerId = null;
+        if (!voiceEnabled || requestId !== speechRequestId) return;
+        synth.speak(utterance);
+      }, 50);
+    }
+
+    speedSlider.addEventListener('input', () => {
+      speedMultiplier = parseFloat(speedSlider.value);
+      speedDisplay.textContent = `${speedMultiplier.toFixed(1)}x`;
+
+      if (activePhraseObj) {
+        activePhraseObj.speed = calculateSpeed(activePhraseObj.text);
+      }
+    });
+
+    voiceBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceBtn.textContent = voiceEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
+      voiceBtn.classList.toggle('muted', !voiceEnabled);
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    themeSelect.addEventListener('change', () => {
+      if (!themePhrases[themeSelect.value]) return;
+
+      phrases = [...themePhrases[themeSelect.value]];
+      if (isPlaying) startGame();
+    });
+
     fetch('phrases.json')
       .then(response => {
         if (!response.ok) throw new Error('JSON not found');
@@ -194,14 +448,13 @@
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
           phrases = data;
-          console.log('phrases.json успішно завантажено');
+          const customOption = themeSelect.querySelector('option[value="custom"]');
+          customOption.disabled = false;
+          themeSelect.value = 'custom';
         }
       })
-      .catch(() => {
-        console.log('Використовується вбудований список фраз або завантажте файл вручну.');
-      });
+      .catch(() => {});
 
-    // Завантаження JSON через кнопку
     jsonUpload.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -211,31 +464,31 @@
           const parsed = JSON.parse(event.target.result);
           if (Array.isArray(parsed) && parsed.length > 0) {
             phrases = parsed;
-            alert(`Завантажено ${phrases.length} фраз!`);
+            const customOption = themeSelect.querySelector('option[value="custom"]');
+            customOption.disabled = false;
+            themeSelect.value = 'custom';
+            alert(`Loaded ${phrases.length} phrases!`);
             if (isPlaying) startGame();
           } else {
-            alert('JSON повинен містити масив рядків!');
+            alert('JSON must contain an array of strings!');
           }
         } catch (err) {
-          alert('Помилка читання JSON файлу.');
+          alert('Error reading JSON file.');
         }
       };
       reader.readAsText(file);
     });
 
-    // Розрахунок швидкості залежно від довжини фрази
     function calculateSpeed(text) {
-      // Базова константа: чим довший текст, тим менша швидкість (пікселів за секунду)
-      // Наприклад, для 10 символів швидкість ~110 px/s, для 40 символів ~35 px/s
-      const baseFactor = 1200; 
-      const minSpeed = 25;
+      const baseFactor = 1200;
+      const minSpeed = 20;
       const maxSpeed = 140;
-      const calculated = baseFactor / (text.length + 3);
-      return Math.max(minSpeed, Math.min(maxSpeed, calculated));
+      const rawSpeed = baseFactor / (text.length + 3);
+      const clampedBase = Math.max(minSpeed, Math.min(maxSpeed, rawSpeed));
+      return clampedBase * speedMultiplier;
     }
 
     function spawnPhrase() {
-      // Видаляємо попередній елемент, якщо був
       gameArea.innerHTML = '';
 
       const randomText = phrases[Math.floor(Math.random() * phrases.length)];
@@ -250,7 +503,7 @@
         text: randomText,
         element: el,
         y: 0,
-        speed: calculateSpeed(randomText) // пікселів на секунду
+        speed: calculateSpeed(randomText)
       };
 
       typingInput.value = '';
@@ -267,14 +520,13 @@
       if (!isPlaying) return;
 
       if (!lastTimestamp) lastTimestamp = timestamp;
-      const deltaTime = (timestamp - lastTimestamp) / 1000; // у секундах
+      const deltaTime = (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
 
       if (activePhraseObj) {
         activePhraseObj.y += activePhraseObj.speed * deltaTime;
         activePhraseObj.element.style.top = `${activePhraseObj.y}px`;
 
-        // Перевірка, чи досягла фраза дна
         const maxBottom = gameArea.clientHeight - activePhraseObj.element.offsetHeight;
         if (activePhraseObj.y >= maxBottom) {
           incorrectScore++;
@@ -286,27 +538,25 @@
       animationFrameId = requestAnimationFrame(gameLoop);
     }
 
-    // Перевірка вводу користувача в реальному часі
     typingInput.addEventListener('input', () => {
       if (!activePhraseObj || !isPlaying) return;
 
       const typed = typingInput.value;
       const target = activePhraseObj.text;
 
-      // Якщо фраза повністю введена правильно
       if (typed === target) {
         correctScore++;
         updateScoreUI();
+        speakPhrase(target);
         spawnPhrase();
         return;
       }
 
-      // Підсвітка правильно введеної частини
       if (target.startsWith(typed)) {
         typingInput.classList.remove('error');
         const matchedPart = target.slice(0, typed.length);
         const remainingPart = target.slice(typed.length);
-        activePhraseObj.element.innerHTML = 
+        activePhraseObj.element.innerHTML =
           `<span class="char-matched">${matchedPart}</span><span class="char-unmatched">${remainingPart}</span>`;
       } else {
         typingInput.classList.add('error');
@@ -320,7 +570,7 @@
       updateScoreUI();
       isPlaying = true;
       typingInput.disabled = false;
-      typingInput.placeholder = "Друкуйте фразу...";
+      typingInput.placeholder = "Type the phrase...";
       lastTimestamp = 0;
       spawnPhrase();
       animationFrameId = requestAnimationFrame(gameLoop);

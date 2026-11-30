@@ -1,9 +1,7 @@
 Зробити розділ в проекті інгліш де будуть фрази для Ігор подивитись список таких словників для Кс і доти.
  Вивчити що там англійською люди говорять командують в цих іграх/ подивитись мою роботу в цьому напрямі на Гугл доку та інгліш тг канал мій
 
-- math edu methods - article 
-
--  math-science.html
+- math edu methods - article /math-science.html
 
 - best high schools (estimate methods) old traditional schools
 
@@ -22,10 +20,6 @@
 - change footer in ulink.html
 
 - add wiki article to hes/BEmpire - https://en.wikipedia.org/wiki/British_Empire
-
-done: d8, d2, d9?, d11, матан
-
--- add math2.html to list 
 
 -- unification ulinks and other pages
 
