@@ -24,3 +24,5 @@
 -- unification ulinks and other pages
 
 -- add new phrases to engtis and like waterfall . expand for check incorrect and correc phrases.
+
+-- every pages without css
