@@ -2,268 +2,77 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <link rel="icon" href="../favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Typing Tetris + Speed Equalizer + Voice</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    body {
-      background-color: #121212;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 20px 0;
-      overflow: auto;
-    }
-
-    .header {
-      width: 1200px;
-      max-width: calc(100vw - 32px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1e1e1e;
-      padding: 15px 25px;
-      border-radius: 10px 10px 0 0;
-      border: 1px solid #333;
-      border-bottom: none;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .scoreboard {
-      font-size: 1.2rem;
-      font-weight: bold;
-    }
-
-    .correct { color: #4caf50; }
-    .incorrect { color: #f44336; }
-
-    .controls {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .theme-select {
-      background: #252526;
-      color: #ffffff;
-      border: 1px solid #444;
-      border-radius: 5px;
-      padding: 8px 34px 8px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      outline: none;
-    }
-
-    .theme-select:focus {
-      border-color: #2979ff;
-    }
-
-    button, .file-label {
-      background: #2979ff;
-      color: white;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: background 0.2s;
-    }
-
-    button:hover, .file-label:hover {
-      background: #1565c0;
-    }
-
-    button.muted {
-      background: #424242;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    /* Horizontal Speed Equalizer */
-    .speed-bar {
-      width: 1200px;
-      max-width: calc(100vw - 32px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      background: #1a1a1a;
-      padding: 10px 25px;
-      border-left: 1px solid #333;
-      border-right: 1px solid #333;
-      border-top: 1px solid #2a2a2a;
-      font-size: 0.95rem;
-    }
-
-    .speed-label {
-      white-space: nowrap;
-      color: #cfcfcf;
-    }
-
-    .speed-value {
-      font-weight: bold;
-      color: #4fc3f7;
-      min-width: 52px;
-      text-align: right;
-    }
-
-    input[type="range"].horizontal-eq {
-      -webkit-appearance: none;
-      appearance: none;
-      flex: 1;
-      height: 10px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, #00bcd4 0%, #2979ff 30%, #4caf50 60%, #ff9800 100%);
-      outline: none;
-      cursor: pointer;
-    }
-
-    input[type="range"].horizontal-eq::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #2979ff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-      cursor: pointer;
-    }
-
-    input[type="range"].horizontal-eq::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #2979ff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
-      cursor: pointer;
-    }
-
-    #game-area {
-      position: relative;
-      width: 1200px;
-      max-width: calc(100vw - 32px);
-      height: 620px;
-      background: #181818;
-      border: 1px solid #333;
-      overflow: hidden;
-    }
-
-    .falling-phrase {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #252526;
-      padding: 10px 18px;
-      border-radius: 8px;
-      border: 1px solid #444;
-      font-size: 1.3rem;
-      letter-spacing: 0.5px;
-      white-space: nowrap;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-      user-select: none;
-    }
-
-    .char-matched {
-      color: #4caf50;
-      font-weight: bold;
-    }
-
-    .char-unmatched {
-      color: #e0e0e0;
-    }
-
-    .input-container {
-      width: 1200px;
-      max-width: calc(100vw - 32px);
-      background: #1e1e1e;
-      padding: 15px;
-      border-radius: 0 0 10px 10px;
-      border: 1px solid #333;
-      border-top: none;
-    }
-
-    #typing-input {
-      width: 100%;
-      padding: 12px 15px;
-      font-size: 1.2rem;
-      background: #2c2c2c;
-      border: 2px solid #444;
-      border-radius: 6px;
-      color: #fff;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    #typing-input:focus {
-      border-color: #2979ff;
-    }
-
-    #typing-input.error {
-      border-color: #f44336;
-    }
-  </style>
+  <link rel="stylesheet" href="../assets/css/engtis.css">
 </head>
 <body>
+  <header>
+    <h1>English Study Blog</h1>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="../about.html">About</a></li>
+        <li><a href="../help.html">Help</a></li>
+      </ul>
+    </nav>
+  </header>
 
-  <div class="header">
-    <div class="scoreboard">
-      Score (correct <span id="correct-count" class="correct">0</span> incorrect <span id="incorrect-count" class="incorrect">0</span>)
-    </div>
-    <div class="controls">
-      <button id="voice-btn" title="Toggle voice pronunciation">🔊 Voice: On</button>
-      <select id="theme-select" class="theme-select" aria-label="Select phrase theme" title="Phrase theme">
-        <option value="everyday">Everyday</option>
-        <option value="travel">Travel</option>
-        <option value="work">Work</option>
-        <option value="technology">Technology</option>
-        <option value="food">Food</option>
-        <option value="nature">Nature</option>
-        <option value="learning">Learning</option>
-        <option value="custom" disabled>Custom JSON</option>
-      </select>
-      <label class="file-label">
-        Load JSON
-        <input type="file" id="json-upload" accept=".json">
-      </label>
-      <button id="start-btn">Start / Restart</button>
-    </div>
-  </div>
+  <main class="trainer-main">
+    <section class="trainer-section">
+      <h2>Typing Tetris</h2>
 
-  <div class="speed-bar">
-    <span class="speed-label">Speed (!) (0.1x – 2.5x):</span>
-    <input
-      type="range"
-      id="speed-slider"
-      class="horizontal-eq"
-      min="0.1"
-      max="2.5"
-      step="0.1"
-      value="1.0"
-      aria-label="Falling speed multiplier"
-    >
-    <span id="speed-display" class="speed-value">1.0x</span>
-  </div>
+      <div class="header">
+        <div class="scoreboard">
+          Score (correct <span id="correct-count" class="correct">0</span> incorrect <span id="incorrect-count" class="incorrect">0</span>)
+        </div>
+        <div class="controls">
+          <button id="voice-btn" title="Toggle voice pronunciation">🔊 Voice: On</button>
+          <select id="theme-select" class="theme-select" aria-label="Select phrase theme" title="Phrase theme">
+            <option value="everyday">Everyday</option>
+            <option value="travel">Travel</option>
+            <option value="work">Work</option>
+            <option value="technology">Technology</option>
+            <option value="food">Food</option>
+            <option value="nature">Nature</option>
+            <option value="learning">Learning</option>
+            <option value="custom" disabled>Custom JSON</option>
+          </select>
+          <label class="file-label">
+            Load JSON
+            <input type="file" id="json-upload" accept=".json">
+          </label>
+          <button id="start-btn">Start / Restart</button>
+        </div>
+      </div>
 
-  <div id="game-area"></div>
+      <div class="speed-bar">
+        <span class="speed-label">Speed (0.1x – 2.5x):</span>
+        <input
+          type="range"
+          id="speed-slider"
+          class="horizontal-eq"
+          min="0.1"
+          max="2.5"
+          step="0.1"
+          value="1.0"
+          aria-label="Falling speed multiplier"
+        >
+        <span id="speed-display" class="speed-value">1.0x</span>
+      </div>
 
-  <div class="input-container">
-    <input type="text" id="typing-input" placeholder="Click 'Start / Restart' and type the phrase..." disabled autocomplete="off" spellcheck="false">
-  </div>
+      <div id="game-area"></div>
+
+      <div class="input-container">
+        <input type="text" id="typing-input" placeholder="Click 'Start / Restart' and type the phrase..." disabled autocomplete="off" spellcheck="false">
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Telychko Mykola. All rights reserved.</p>
+  </footer>
 
   <script>
     const themePhrases = {
