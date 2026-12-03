@@ -100,20 +100,6 @@
 
 Цільова структура
 english/
-  index.html
-  about.html
-  help.html
-  assets/
-    css/
-    images/
-    audio/
-    pdf/
-  pages/
-    speeches/
-    dialogues/
-    history/
-    mathematics/
-    it/
   README.md
   CONTRIBUTING.md
   ARCHITECTURE.md
