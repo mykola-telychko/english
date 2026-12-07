@@ -39,10 +39,8 @@
             <option value="learning">Learning</option>
             <option value="custom" disabled>Custom JSON</option>
           </select>
-          <label class="file-label">
-            Load JSON
-            <input type="file" id="json-upload" accept=".json">
-          </label>
+          <button type="button" id="json-upload-btn" class="file-label">Load JSON</button>
+          <input type="file" id="json-upload" accept=".json">
           <button id="start-btn">Start / Restart</button>
         </div>
       </div>
@@ -157,6 +155,7 @@
     const startBtn = document.getElementById('start-btn');
     const voiceBtn = document.getElementById('voice-btn');
     const jsonUpload = document.getElementById('json-upload');
+    const jsonUploadBtn = document.getElementById('json-upload-btn');
     const themeSelect = document.getElementById('theme-select');
     const speedSlider = document.getElementById('speed-slider');
     const speedDisplay = document.getElementById('speed-display');
@@ -241,6 +240,8 @@
         window.speechSynthesis.cancel();
       }
     });
+
+    jsonUploadBtn.addEventListener('click', () => jsonUpload.click());
 
     themeSelect.addEventListener('change', () => {
       if (!themePhrases[themeSelect.value]) return;

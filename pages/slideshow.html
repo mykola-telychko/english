@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>English Study Gallery</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
         body, html {
             height: 100%;
             margin: 0;
@@ -31,18 +35,22 @@
         
         header h1 {
             margin: 0;
-            font-size: 2.5em;
+            font-size: clamp(1.75rem, 8vw, 2.5rem);
+            overflow-wrap: anywhere;
         }
         
         nav ul {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
             list-style: none;
             padding: 0;
             margin: 10px 0 0;
         }
         
         nav ul li {
-            display: inline;
-            margin: 0 15px;
+            margin: 0;
         }
         
         nav ul li a {
@@ -52,6 +60,7 @@
         }
         
         main {
+            width: 100%;
             padding: 20px;
             max-width: 1200px;
             margin: 0 auto;
@@ -60,8 +69,10 @@
         
         .gallery-controls {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             margin-bottom: 20px;
             background: white;
             padding: 15px;
@@ -71,11 +82,13 @@
         
         .filter-group {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
         }
         
         select {
+            max-width: 100%;
             padding: 8px 15px;
             border: 1px solid #ddd;
             border-radius: 4px;
@@ -83,6 +96,7 @@
         }
         
         button {
+            max-width: 100%;
             padding: 8px 20px;
             background-color: #333;
             color: white;
@@ -99,7 +113,7 @@
         
         .gallery-container {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
             gap: 20px;
         }
         
@@ -183,9 +197,21 @@
             top: 20px;
             right: 30px;
             color: white;
+            border: 0;
+            background: none;
+            padding: 0;
             font-size: 35px;
             font-weight: bold;
             cursor: pointer;
+        }
+
+        .close-slideshow:focus-visible,
+        a:focus-visible,
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid currentColor;
+            outline-offset: 3px;
+            border-radius: 2px;
         }
         
         footer {
@@ -198,6 +224,34 @@
         
         footer p {
             margin: 0;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 12px;
+            }
+
+            main {
+                padding: 16px 12px;
+            }
+
+            .gallery-controls {
+                align-items: stretch;
+            }
+
+            .filter-group {
+                justify-content: space-between;
+            }
+
+            .slideshow-content {
+                max-width: calc(100vw - 24px);
+                max-height: calc(100vh - 24px);
+            }
+
+            .close-slideshow {
+                top: 10px;
+                right: 12px;
+            }
         }
     </style>
 </head>
@@ -233,7 +287,7 @@
         </main>
         
         <div class="slideshow-container" id="slideshow-container">
-            <span class="close-slideshow">&times;</span>
+            <button type="button" class="close-slideshow" aria-label="Close slideshow">&times;</button>
             <div class="slideshow-content">
                 <img id="slideshow-image" src="" alt="Slideshow image">
                 <div class="slideshow-nav">

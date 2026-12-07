@@ -140,6 +140,16 @@ button.muted {
   box-shadow: 0 0 0 2px rgba(51, 51, 51, 0.2);
 }
 
+a:focus-visible,
+button:focus-visible,
+.file-label:focus-within,
+.theme-select:focus-visible,
+input:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
 input[type="file"] {
   display: none;
 }
@@ -174,7 +184,6 @@ input[type="range"].horizontal-eq {
   height: 8px;
   border-radius: 4px;
   background: #d9d9d9;
-  outline: none;
   cursor: pointer;
 }
 
@@ -200,7 +209,7 @@ input[type="range"].horizontal-eq::-moz-range-thumb {
 #game-area {
   position: relative;
   height: 620px;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   border: 1px solid #333;
   background: #fff;
 }
@@ -218,13 +227,12 @@ input[type="range"].horizontal-eq::-moz-range-thumb {
   padding: 10px 18px;
   font-size: 1.3rem;
   letter-spacing: 0.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
   user-select: none;
 }
 
 .char-matched {
-  color: #4b864d;
+  color: #3c7040;
   font-weight: bold;
 }
 
@@ -255,6 +263,11 @@ input[type="range"].horizontal-eq::-moz-range-thumb {
   border-color: #333;
 }
 
+#typing-input:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
 #typing-input.error {
   border-color: #c64a43;
 }
@@ -275,6 +288,23 @@ footer p {
   .header,
   .speed-bar {
     padding-inline: 15px;
+  }
+
+  .speed-bar {
+    flex-wrap: wrap;
+  }
+
+  .speed-label {
+    white-space: normal;
+  }
+
+  input[type="range"].horizontal-eq {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .speed-value {
+    margin-left: auto;
   }
 
   .header {
