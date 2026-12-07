@@ -4,7 +4,7 @@ Welcome to **English Study**, your personal journey to mastering the English lan
 This repository serves as a curated guide to improve your English in a fun, structured, and practical way.
 
 🔗 [Live Page](https://mykola-telychko.github.io/english)  
-📝 [Dialogues & Practice Materials (Google Doc)](https://docs.google.com/document/d/1wnfsbGqyzXQ91lHEGv5iGxTsSIEvv8ObzM_ZUcCSofQ/edit?tab=t.0)
+📝 [Dialogues & Practice Materials (Google Doc)](https://docs.google.com)
 
 ---
 
