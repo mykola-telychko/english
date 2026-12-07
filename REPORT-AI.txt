@@ -28,14 +28,13 @@
 Рекомендовані пріоритети
 
 1. Високий: уніфікувати навігацію і назви сторінок
-- Визначити канонічну назву кожного розділу.
-- Перейменувати криптичні файли:
-  - d11-reich.html -> history/third-reich.html
-  - d10-gaza-and-israel.html -> history/gaza-israel-conflict.html
-  - d5.html -> dialogues/3d-project-meeting.html
-  - 1-ussp.html -> speeches/george-washington.html
-- Оновити всі внутрішні посилання разом із перейменуванням.
-- Не видаляти старі URL одразу; можна тимчасово залишати redirect-сторінки.
+- Виконано: канонічні розділи для цих сторінок — `history`, `dialogues` і `speeches`.
+- Перейменовано сторінки:
+  - `pages/politics/d11-reich.html` -> `pages/history/third-reich.html`
+  - `pages/politics/d10-gaza-and-israel.html` -> `pages/history/gaza-israel-conflict.html`
+  - `pages/it/d5.html` -> `pages/dialogues/3d-project-meeting.html`
+  - `pages/speeches/1-ussp.html` -> `pages/speeches/george-washington.html`
+- Внутрішні посилання оновлено; старі URL залишені як redirect-сторінки.
 
 2. Високий: усунути дублювання шаблонів
 - Спочатку уніфікувати розмітку header, nav і footer у всіх основних сторінках.
