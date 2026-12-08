@@ -1,8 +1,6 @@
 Зробити розділ в проекті інгліш де будуть фрази для ігор подивитись список таких словників для Кс і доти.
  Вивчити що там англійською люди говорять командують в цих іграх/ подивитись мою роботу в цьому напрямі на Гугл доку та інгліш тг канал мій
 
-- math edu methods - article /math-science.html
-
 - best high schools (estimate methods) old traditional schools
 
 - upgrade dbs-d2.html / add new phrases 
@@ -13,15 +11,9 @@
 
 - logic js change on only css logic - rozdil2.html
 
-- to daily english <a href="page/d4.html">weekend planning</a> /
-
 - change column title description on links
 
-- change footer in ulink.html
-
 - add wiki article to hes/BEmpire - https://en.wikipedia.org/wiki/British_Empire
-
--- unification ulinks and other pages
 
 -- add new phrases to engtis and like waterfall . expand for check incorrect and correc phrases.
 
@@ -29,6 +21,8 @@
 
 - зробити довші речення для енгтіс додати до коротких (деякі короткі звучать погано).
 підібрати більш корисні фрази. зробити вибір режиму руху тексту(вверех або вниз). 
+
+translate.png - додати розгортку таку на сторінках. 
 
 -- короткий щоденник де буде 
 notice 2026/11/11 про важливість щоденних занять. роль дуолінго та подібних програм. 
