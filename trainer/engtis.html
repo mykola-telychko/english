@@ -82,7 +82,19 @@
         "Actions speak louder than words",
         "Knowledge is power",
         "Better late than never",
-        "The early bird catches the worm"
+        "The early bird catches the worm",
+        "How's it going?",
+        "Pretty good, thanks. You?",
+        "That sounds great.",
+        "No worries.",
+        "Give me a second.",
+        "I didn't catch that.",
+        "Could you say that again?",
+        "I'm on my way.",
+        "What do you feel like doing?",
+        "It's up to you.",
+        "I was just about to call you.",
+        "I've been meaning to ask you something."
       ],
       travel: [
         "Where is the nearest station",
@@ -92,7 +104,19 @@
         "My flight arrives in the evening",
         "I have a reservation under my name",
         "Please keep this for me",
-        "Which platform does the train leave from"
+        "Which platform does the train leave from",
+        "Is this seat taken?",
+        "Which way is the city centre?",
+        "How long does it take to get there?",
+        "Could I get a window seat, please?",
+        "I think we're on the wrong train.",
+        "Do I need to change trains?",
+        "Can I leave my bags here?",
+        "Could you recommend somewhere nearby?",
+        "We're running a little late.",
+        "Is breakfast included?",
+        "Would you mind taking a photo of us?",
+        "I'd like to extend my stay by one night."
       ],
       work: [
         "We have a meeting at noon",
@@ -102,7 +126,19 @@
         "Can we discuss this tomorrow",
         "Please review the latest changes",
         "Our team needs to meet the deadline",
-        "The client approved the proposal"
+        "The client approved the proposal",
+        "Do you have a minute?",
+        "Could we move this to tomorrow?",
+        "Let me check and get back to you.",
+        "That works for me.",
+        "I'm still waiting on their feedback.",
+        "Can you walk me through it?",
+        "Let's keep this brief.",
+        "I'll take care of it.",
+        "Can we circle back to this later?",
+        "What do you need from me?",
+        "We're a bit behind, but we're on track now.",
+        "I've sent over the latest version. Let me know what you think."
       ],
       technology: [
         "The application needs to be updated",
@@ -112,7 +148,19 @@
         "We found a problem in the code",
         "The device is fully charged",
         "Please save your work before restarting",
-        "The latest update includes new features"
+        "The latest update includes new features",
+        "Have you tried turning it off and on again?",
+        "Can you send me a screenshot?",
+        "It's working fine on my end.",
+        "I can't get past the login screen.",
+        "Did you install the latest update?",
+        "The app keeps crashing when I open it.",
+        "Let me restart the router.",
+        "Can you walk me through the setup?",
+        "I think the file got corrupted.",
+        "Try refreshing the page.",
+        "Is your microphone muted?",
+        "I'll back up my files before updating."
       ],
       food: [
         "I would like a table for two",
@@ -122,7 +170,19 @@
         "Please add a little more sugar",
         "Breakfast is served at eight",
         "Would you like a drink",
-        "The recipe is easy to follow"
+        "The recipe is easy to follow",
+        "Could we get some water, please?",
+        "Can I get this to go?",
+        "How spicy is it?",
+        "I'll have what she's having.",
+        "Could we split the bill?",
+        "Would you like to see the dessert menu?",
+        "I'll have the chicken sandwich, please.",
+        "Could I get that without onions?",
+        "Everything was delicious, thank you.",
+        "Do you have anything vegetarian?",
+        "I think we're ready to order.",
+        "Can I get another coffee when you have a chance?"
       ],
       nature: [
         "The sun is shining brightly",
@@ -132,7 +192,19 @@
         "The mountain is covered with snow",
         "The garden is full of flowers",
         "We watched the sunset together",
-        "A cool breeze came from the ocean"
+        "A cool breeze came from the ocean",
+        "Looks like it's going to rain.",
+        "Let's take the trail on the left.",
+        "Did you hear that bird?",
+        "It's a lot quieter out here.",
+        "We should head back before dark.",
+        "Do you know what kind of tree that is?",
+        "The view is worth the climb.",
+        "There's a nice spot by the river.",
+        "I didn't expect it to be this cold.",
+        "Let's stop here for a minute.",
+        "Have you ever camped out here before?",
+        "The forecast says it'll clear up this afternoon."
       ],
       learning: [
         "I am practicing English every day",
@@ -142,11 +214,61 @@
         "Mistakes are part of learning",
         "I take notes during the lesson",
         "Consistency is more important than speed",
-        "We learn by asking questions"
+        "We learn by asking questions",
+        "How do you pronounce this word?",
+        "Could you give me an example?",
+        "I understand the idea, but not the details.",
+        "Let me try that one more time.",
+        "What's the difference between these two?",
+        "I keep mixing those words up.",
+        "Can you check if I got this right?",
+        "I learned a new phrase today.",
+        "I need a little more time to think.",
+        "Could you explain it in simpler terms?",
+        "I'll look it up when I get home.",
+        "That makes more sense now."
       ]
     };
 
     let phrases = [...themePhrases.everyday];
+    let phraseCounts = new Map(phrases.map(phrase => [phrase, 0]));
+    let lastPhrase = null;
+
+    function resetPhraseCounts() {
+      phraseCounts = new Map(phrases.map(phrase => [phrase, 0]));
+    }
+
+    function setPhraseList(nextPhrases) {
+      phrases = [...nextPhrases];
+      lastPhrase = null;
+      resetPhraseCounts();
+    }
+
+    function getNextPhrase() {
+      if (phrases.every(phrase => (phraseCounts.get(phrase) || 0) >= 2)) {
+        resetPhraseCounts();
+      }
+
+      const availablePhrases = phrases.filter(
+        phrase => (phraseCounts.get(phrase) || 0) < 2
+      );
+      const leastUsedCount = Math.min(
+        ...availablePhrases.map(phrase => phraseCounts.get(phrase) || 0)
+      );
+      let candidates = availablePhrases.filter(
+        phrase => (phraseCounts.get(phrase) || 0) === leastUsedCount
+      );
+
+      if (candidates.length > 1) {
+        const alternatives = candidates.filter(phrase => phrase !== lastPhrase);
+        if (alternatives.length > 0) candidates = alternatives;
+      }
+
+      const phrase = candidates[Math.floor(Math.random() * candidates.length)];
+      phraseCounts.set(phrase, (phraseCounts.get(phrase) || 0) + 1);
+      lastPhrase = phrase;
+      return phrase;
+    }
 
     const gameArea = document.getElementById('game-area');
     const typingInput = document.getElementById('typing-input');
@@ -246,7 +368,7 @@
     themeSelect.addEventListener('change', () => {
       if (!themePhrases[themeSelect.value]) return;
 
-      phrases = [...themePhrases[themeSelect.value]];
+      setPhraseList(themePhrases[themeSelect.value]);
       if (isPlaying) startGame();
     });
 
@@ -257,7 +379,7 @@
       })
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
-          phrases = data;
+          setPhraseList(data);
           const customOption = themeSelect.querySelector('option[value="custom"]');
           customOption.disabled = false;
           themeSelect.value = 'custom';
@@ -273,7 +395,7 @@
         try {
           const parsed = JSON.parse(event.target.result);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            phrases = parsed;
+            setPhraseList(parsed);
             const customOption = themeSelect.querySelector('option[value="custom"]');
             customOption.disabled = false;
             themeSelect.value = 'custom';
@@ -301,7 +423,7 @@
     function spawnPhrase() {
       gameArea.innerHTML = '';
 
-      const randomText = phrases[Math.floor(Math.random() * phrases.length)];
+      const randomText = getNextPhrase();
       const el = document.createElement('div');
       el.className = 'falling-phrase';
       el.innerHTML = `<span class="char-unmatched">${randomText}</span>`;
