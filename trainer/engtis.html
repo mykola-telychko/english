@@ -6,6 +6,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Typing Tetris + Speed Equalizer + Voice</title>
   <link rel="stylesheet" href="../assets/css/engtis.css">
+  <style>
+    /* Dialogue mode. Can be moved to engtis.css as is. */
+    .trainer-section [hidden] { display: none !important; }
+
+    /* In normal mode the wrapper does not affect the layout at all. */
+    .play-area { display: contents; }
+
+    .play-area.dialogue-mode {
+      display: grid;
+      grid-template-columns: minmax(220px, 2fr) 3fr;
+      gap: 12px;
+    }
+    .play-area.dialogue-mode #game-area {
+      width: 100%;
+      min-width: 0;
+      min-height: 320px;
+      box-sizing: border-box;
+    }
+    .play-area.dialogue-mode .falling-phrase {
+      left: 0;
+      right: 0;
+      width: fit-content;
+      max-width: 94%;
+      margin-inline: auto;
+      transform: none;
+      box-sizing: border-box;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: center;
+    }
+
+    .dialogue-panel {
+      position: relative;
+      min-height: 200px;
+      border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+      border-radius: 8px;
+      background: color-mix(in srgb, currentColor 4%, transparent);
+    }
+    /* Absolute, so a long dialogue scrolls instead of stretching the game area. */
+    .dialogue-log {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      margin: 0;
+      padding: 12px;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+    .dialogue-line {
+      max-width: 88%;
+      margin: 0;
+      padding: 6px 10px;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      background: color-mix(in srgb, currentColor 9%, transparent);
+      font-size: 0.95rem;
+      line-height: 1.35;
+      align-self: flex-start;
+      overflow-wrap: anywhere;
+    }
+    .dialogue-line.mine { align-self: flex-end; }
+    .dialogue-line.upcoming { opacity: 0.45; }
+    .dialogue-line.current { border-color: #3b82f6; }
+    .dialogue-line.done { border-color: #22a35a; }
+    .dialogue-line.missed { border-color: #d64545; }
+    .dialogue-speaker { display: block; font-size: 0.75rem; font-weight: 700; opacity: 0.75; }
+    .dialogue-line.done .dialogue-speaker::after { content: " ✓"; }
+    .dialogue-line.missed .dialogue-speaker::after { content: " ✗"; }
+    .dialogue-result { padding: 24px 16px; text-align: center; font-size: 1.1rem; }
+
+    @media (max-width: 700px) {
+      .play-area.dialogue-mode { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <header>
@@ -28,6 +105,7 @@
           Score (correct <span id="correct-count" class="correct">0</span> incorrect <span id="incorrect-count" class="incorrect">0</span>)
         </div>
         <div class="controls">
+          <button type="button" id="mode-btn" title="Switch between normal and dialogue mode">🧱 Mode: Normal</button>
           <button id="voice-btn" title="Toggle voice pronunciation">🔊 Voice: On</button>
           <select id="theme-select" class="theme-select" aria-label="Select phrase theme" title="Phrase theme">
             <option value="everyday">Everyday</option>
@@ -39,8 +117,10 @@
             <option value="learning">Learning</option>
             <option value="custom" disabled>Custom JSON</option>
           </select>
+          <select id="dialogue-select" class="theme-select" aria-label="Select dialogue" title="Dialogue" hidden></select>
           <button type="button" id="json-upload-btn" class="file-label">Load JSON</button>
           <input type="file" id="json-upload" accept=".json">
+          <button type="button" id="json-example-btn" title="Download a commented example of the dialogue JSON" hidden>Example JSON</button>
           <button id="start-btn">Start / Restart</button>
         </div>
       </div>
@@ -60,7 +140,12 @@
         <span id="speed-display" class="speed-value">1.0x</span>
       </div>
 
-      <div id="game-area"></div>
+      <div id="play-area" class="play-area">
+        <div id="dialogue-panel" class="dialogue-panel" hidden>
+          <ol id="dialogue-log" class="dialogue-log" aria-label="Dialogue" tabindex="0"></ol>
+        </div>
+        <div id="game-area"></div>
+      </div>
 
       <div class="input-container">
         <input type="text" id="typing-input" placeholder="Click 'Start / Restart' and type the phrase..." disabled autocomplete="off" spellcheck="false">
@@ -230,6 +315,71 @@
       ]
     };
 
+    // Built-in dialogues. The "Example JSON" button downloads this same text,
+    // so the example always matches the format the page understands.
+    const DIALOGUE_JSON_EXAMPLE = String.raw`// Приклад файлу з діалогами для Typing Tetris.
+// Коментарі // і /* */ у цьому файлі дозволені: сторінка прибирає їх під час імпорту.
+[
+  // Файл - це список діалогів. Кожен діалог - окремий блок { ... }.
+  {
+    // Назва, яку видно у випадаючому списку.
+    "title": "At the café",
+
+    // Ваша роль. Репліки цього учасника падають, і їх треба набрати.
+    // Має точно збігатися з одним зі "speaker" нижче.
+    // Поставте тут "Barista", і ви гратимете за іншу сторону.
+    "me": "Customer",
+
+    // Репліки по порядку: хто говорить (speaker) і що каже (text).
+    "lines": [
+      { "speaker": "Barista", "text": "Hi there! What can I get for you?" },
+      { "speaker": "Customer", "text": "Could I get a cappuccino, please?" },
+      { "speaker": "Barista", "text": "Sure. Would you like anything to eat with that?" },
+      { "speaker": "Customer", "text": "What do you recommend?" },
+      { "speaker": "Barista", "text": "The apple pie is really good today." },
+      { "speaker": "Customer", "text": "Sounds great. I'll have a slice." },
+
+      // Одна людина може сказати кілька реплік поспіль.
+      { "speaker": "Barista", "text": "Good choice!" },
+      { "speaker": "Barista", "text": "Is that for here or to go?" },
+      { "speaker": "Customer", "text": "For here, thanks." },
+      { "speaker": "Barista", "text": "That'll be nine fifty. Enjoy!" }
+    ]
+  },
+
+  {
+    "title": "Hotel check-in",
+    "me": "Guest",
+    "lines": [
+      { "speaker": "Receptionist", "text": "Good evening. How can I help you?" },
+      { "speaker": "Guest", "text": "Hi, I have a reservation for two nights." },
+      { "speaker": "Receptionist", "text": "May I have your last name, please?" },
+      { "speaker": "Guest", "text": "It's Miller. I booked it online." },
+      { "speaker": "Receptionist", "text": "Thank you. Here is your key. You're in room 214." },
+      { "speaker": "Guest", "text": "Is breakfast included?" },
+      { "speaker": "Receptionist", "text": "Yes, it's served from seven to ten." },
+      { "speaker": "Guest", "text": "Perfect. Thanks for your help." }
+    ]
+  },
+
+  {
+    // Діалог може починатися і з вашої репліки.
+    "title": "Weekend plans",
+    "me": "Alex",
+    "lines": [
+      { "speaker": "Alex", "text": "Hey, are you free this weekend?" },
+      { "speaker": "Sam", "text": "I think so. What do you have in mind?" },
+      { "speaker": "Alex", "text": "I was thinking we could go hiking." },
+      { "speaker": "Sam", "text": "I'd love to! What if it rains, though?" },
+      { "speaker": "Alex", "text": "Then we can go to the movies instead." },
+      { "speaker": "Sam", "text": "Deal. What time should we meet?" },
+      { "speaker": "Alex", "text": "Let's meet at ten by the station." },
+      { "speaker": "Sam", "text": "See you there!" }
+    ]
+  }
+]
+`;
+
     let phrases = [...themePhrases.everyday];
     let phraseCounts = new Map(phrases.map(phrase => [phrase, 0]));
     let lastPhrase = null;
@@ -281,6 +431,12 @@
     const themeSelect = document.getElementById('theme-select');
     const speedSlider = document.getElementById('speed-slider');
     const speedDisplay = document.getElementById('speed-display');
+    const modeBtn = document.getElementById('mode-btn');
+    const playArea = document.getElementById('play-area');
+    const dialoguePanel = document.getElementById('dialogue-panel');
+    const dialogueLog = document.getElementById('dialogue-log');
+    const dialogueSelect = document.getElementById('dialogue-select');
+    const jsonExampleBtn = document.getElementById('json-example-btn');
 
     let correctScore = 0;
     let incorrectScore = 0;
@@ -290,9 +446,191 @@
     let isPlaying = false;
     let voiceEnabled = true;
     let speedMultiplier = parseFloat(speedSlider.value);
-    let activeUtterance = null;
+    let activeUtterances = [];
     let speechTimerId = null;
     let speechRequestId = 0;
+
+    // ---------- JSON import ----------
+
+    // Accepts regular JSON plus // and /* */ comments and trailing commas.
+    // Strings are matched first, so "https://..." inside a text is left alone.
+    function parseJson(text) {
+      const keepStrings = (match) => (match[0] === '"' ? match : '');
+      const clean = text
+        .replace(/^\uFEFF/, '')
+        .replace(/"(?:\\.|[^"\\])*"|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, keepStrings)
+        .replace(/"(?:\\.|[^"\\])*"|,(?=\s*[\]}])/g, keepStrings);
+      return JSON.parse(clean);
+    }
+
+    // Replaces typographic characters that are hard to type on a keyboard.
+    function toTypeable(text) {
+      return text
+        .replace(/[‘’ʼ]/g, "'")
+        .replace(/[“”]/g, '"')
+        .replace(/[–—]/g, '-')
+        .replace(/…/g, '...')
+        .replace(/\u00A0/g, ' ');
+    }
+
+    // Returns a clean list of dialogues or throws an Error that says what to fix.
+    function readDialogues(data) {
+      const list = Array.isArray(data) ? data : [data];
+      if (list.length === 0) throw new Error('The file has no dialogues.');
+
+      return list.map((item, i) => {
+        const where = `Dialogue ${i + 1}`;
+        if (!item || typeof item !== 'object' || !Array.isArray(item.lines)) {
+          throw new Error(`${where}: "lines" must be a list of { "speaker", "text" }.`);
+        }
+
+        const lines = item.lines.map((line, j) => {
+          const valid = line &&
+            typeof line.speaker === 'string' && line.speaker.trim() &&
+            typeof line.text === 'string' && line.text.trim();
+          if (!valid) {
+            throw new Error(`${where}, line ${j + 1}: "speaker" and "text" must be non-empty strings.`);
+          }
+          return {
+            speaker: line.speaker.trim(),
+            text: toTypeable(line.text).replace(/\s+/g, ' ').trim()
+          };
+        });
+
+        const me = typeof item.me === 'string' ? item.me.trim() : '';
+        if (!lines.some(line => line.speaker === me)) {
+          const speakers = [...new Set(lines.map(line => line.speaker))].join(', ');
+          throw new Error(`${where}: "me" must be one of the speakers (${speakers}).`);
+        }
+
+        const title = typeof item.title === 'string' && item.title.trim();
+        return { title: title || where, me, lines };
+      });
+    }
+
+    // ---------- Dialogue mode ----------
+
+    const builtInDialogues = readDialogues(parseJson(DIALOGUE_JSON_EXAMPLE));
+    let dialogues = [...builtInDialogues];
+    let currentDialogue = dialogues[0];
+    let dialogueMode = false;
+    let nextLineIndex = 0;      // first line that has not been played yet
+    let currentReplyIndex = -1; // my line that is falling now
+
+    function fillDialogueSelect() {
+      dialogueSelect.replaceChildren(
+        ...dialogues.map((dialogue, i) => new Option(dialogue.title, String(i)))
+      );
+      dialogueSelect.value = String(dialogues.indexOf(currentDialogue));
+    }
+
+    function addCustomDialogues(custom) {
+      dialogues = [...custom, ...builtInDialogues];
+      currentDialogue = custom[0];
+      fillDialogueSelect();
+      renderDialogue();
+    }
+
+    function renderDialogue() {
+      dialogueLog.replaceChildren(...currentDialogue.lines.map(line => {
+        const row = document.createElement('li');
+        const mine = line.speaker === currentDialogue.me;
+        row.className = `dialogue-line upcoming${mine ? ' mine' : ''}`;
+
+        const speaker = document.createElement('span');
+        speaker.className = 'dialogue-speaker';
+        speaker.textContent = mine ? `${line.speaker} (you)` : line.speaker;
+
+        row.append(speaker, line.text);
+        return row;
+      }));
+      dialogueLog.scrollTop = 0;
+    }
+
+    function setLineState(index, state) {
+      const row = dialogueLog.children[index];
+      row.classList.remove('upcoming', 'current', 'done', 'missed');
+      if (state) row.classList.add(state);
+    }
+
+    // Shows the other person's lines up to my next reply, then drops that reply.
+    function playNextTurn(speechBefore = []) {
+      const { lines, me } = currentDialogue;
+      const speech = [...speechBefore];
+
+      dialogueLog.querySelectorAll('.current').forEach(row => row.classList.remove('current'));
+
+      while (nextLineIndex < lines.length && lines[nextLineIndex].speaker !== me) {
+        setLineState(nextLineIndex, 'current');
+        speech.push({ text: lines[nextLineIndex].text, pitch: 0.8 });
+        nextLineIndex++;
+      }
+
+      if (speech.length > 0) speak(speech);
+
+      const finished = nextLineIndex >= lines.length;
+      if (!finished) {
+        currentReplyIndex = nextLineIndex++;
+        setLineState(currentReplyIndex, 'current');
+      }
+
+      // Scroll only the panel, never the page.
+      const row = dialogueLog.children[nextLineIndex - 1];
+      dialogueLog.scrollTop = row.offsetTop + row.offsetHeight / 2 - dialogueLog.clientHeight / 2;
+
+      if (finished) finishDialogue();
+      else dropPhrase(lines[currentReplyIndex].text);
+    }
+
+    function finishDialogue() {
+      stopGame();
+      const result = document.createElement('div');
+      result.className = 'dialogue-result';
+      result.textContent =
+        `Dialogue complete: ${correctScore} of ${correctScore + incorrectScore} replies typed in time.`;
+      gameArea.replaceChildren(result);
+    }
+
+    function setMode(isDialogue) {
+      dialogueMode = isDialogue;
+      stopGame();
+      silence();
+      correctScore = 0;
+      incorrectScore = 0;
+      updateScoreUI();
+
+      modeBtn.textContent = isDialogue ? '💬 Mode: Dialogue' : '🧱 Mode: Normal';
+      playArea.classList.toggle('dialogue-mode', isDialogue);
+      dialoguePanel.hidden = !isDialogue;
+      dialogueSelect.hidden = !isDialogue;
+      jsonExampleBtn.hidden = !isDialogue;
+      themeSelect.hidden = isDialogue;
+      if (isDialogue) renderDialogue();
+    }
+
+    modeBtn.addEventListener('click', () => setMode(!dialogueMode));
+
+    dialogueSelect.addEventListener('change', () => {
+      currentDialogue = dialogues[Number(dialogueSelect.value)];
+      if (isPlaying) {
+        startGame();
+      } else {
+        setMode(true);
+      }
+    });
+
+    jsonExampleBtn.addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([DIALOGUE_JSON_EXAMPLE], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'dialogues.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    fillDialogueSelect();
+
+    // ---------- Voice ----------
 
     if ('speechSynthesis' in window) {
       window.speechSynthesis.getVoices();
@@ -301,7 +639,13 @@
       };
     }
 
-    function speakPhrase(text) {
+    function silence() {
+      speechRequestId++;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    // Speaks the items one after another, replacing whatever is being said now.
+    function speak(items) {
       if (!('speechSynthesis' in window) || !voiceEnabled) return;
 
       const synth = window.speechSynthesis;
@@ -314,36 +658,34 @@
 
       synth.cancel();
 
-      const utterance = new SpeechSynthesisUtterance(text);
-      activeUtterance = utterance;
-
-      utterance.lang = 'en-US';
-      utterance.rate = 0.95;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-
       const voices = synth.getVoices();
       const enVoice =
         voices.find(v => v.lang === 'en-US') ||
         voices.find(v => v.lang.toLowerCase().startsWith('en'));
-      if (enVoice) utterance.voice = enVoice;
 
-      utterance.onend = () => {
-        if (activeUtterance === utterance) activeUtterance = null;
-      };
-
-      utterance.onerror = (event) => {
-        console.warn('SpeechSynthesis error:', event.error);
-        if (activeUtterance === utterance) activeUtterance = null;
-      };
+      // Kept in a variable so the browser does not drop utterances that are still queued.
+      activeUtterances = items.map(({ text, pitch = 1.0 }) => {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.95;
+        utterance.pitch = pitch;
+        utterance.volume = 1.0;
+        if (enVoice) utterance.voice = enVoice;
+        utterance.onerror = (event) => {
+          console.warn('SpeechSynthesis error:', event.error);
+        };
+        return utterance;
+      });
 
       // Chromium can ignore a fresh utterance if cancel() and speak() happen in the same turn.
       speechTimerId = setTimeout(() => {
         speechTimerId = null;
         if (!voiceEnabled || requestId !== speechRequestId) return;
-        synth.speak(utterance);
+        activeUtterances.forEach(utterance => synth.speak(utterance));
       }, 50);
     }
+
+    // ---------- Controls ----------
 
     speedSlider.addEventListener('input', () => {
       speedMultiplier = parseFloat(speedSlider.value);
@@ -358,9 +700,7 @@
       voiceEnabled = !voiceEnabled;
       voiceBtn.textContent = voiceEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
       voiceBtn.classList.toggle('muted', !voiceEnabled);
-      if (!voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      if (!voiceEnabled) silence();
     });
 
     jsonUploadBtn.addEventListener('click', () => jsonUpload.click());
@@ -387,29 +727,61 @@
       })
       .catch(() => {});
 
+    // Optional: dialogues.json next to this page is loaded automatically.
+    fetch('dialogues.json')
+      .then(response => (response.ok ? response.text() : null))
+      .then(text => {
+        if (text === null || (dialogueMode && isPlaying)) return;
+        addCustomDialogues(readDialogues(parseJson(text)));
+      })
+      .catch(err => console.warn('dialogues.json was not loaded:', err.message));
+
+    function importPhrases(parsed) {
+      if (!Array.isArray(parsed) || parsed.length === 0 || parsed.some(p => typeof p !== 'string')) {
+        alert('JSON must contain an array of strings! To load dialogues, switch to Dialogue mode first.');
+        return;
+      }
+      setPhraseList(parsed);
+      const customOption = themeSelect.querySelector('option[value="custom"]');
+      customOption.disabled = false;
+      themeSelect.value = 'custom';
+      alert(`Loaded ${phrases.length} phrases!`);
+      if (isPlaying) startGame();
+    }
+
+    function importDialogues(parsed) {
+      let custom;
+      try {
+        custom = readDialogues(parsed);
+      } catch (err) {
+        alert(`Cannot load dialogues. ${err.message}`);
+        return;
+      }
+      setMode(true);
+      addCustomDialogues(custom);
+      alert(`Loaded dialogues: ${custom.length}. Press Start / Restart.`);
+    }
+
     jsonUpload.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (event) => {
+        let parsed;
         try {
-          const parsed = JSON.parse(event.target.result);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setPhraseList(parsed);
-            const customOption = themeSelect.querySelector('option[value="custom"]');
-            customOption.disabled = false;
-            themeSelect.value = 'custom';
-            alert(`Loaded ${phrases.length} phrases!`);
-            if (isPlaying) startGame();
-          } else {
-            alert('JSON must contain an array of strings!');
-          }
+          parsed = parseJson(event.target.result);
         } catch (err) {
-          alert('Error reading JSON file.');
+          alert(`Error reading JSON file. ${err.message}`);
+          return;
         }
+        if (dialogueMode) importDialogues(parsed);
+        else importPhrases(parsed);
       };
       reader.readAsText(file);
+      e.target.value = ''; // lets the same file be loaded again after editing
     });
+
+    // ---------- Game ----------
 
     function calculateSpeed(text) {
       const baseFactor = 1200;
@@ -420,27 +792,57 @@
       return clampedBase * speedMultiplier;
     }
 
-    function spawnPhrase() {
-      gameArea.innerHTML = '';
+    function renderPhrase(el, text, matchedLength) {
+      const matched = document.createElement('span');
+      matched.className = 'char-matched';
+      matched.textContent = text.slice(0, matchedLength);
+      const unmatched = document.createElement('span');
+      unmatched.className = 'char-unmatched';
+      unmatched.textContent = text.slice(matchedLength);
+      el.replaceChildren(matched, unmatched);
+    }
 
-      const randomText = getNextPhrase();
+    function dropPhrase(text) {
       const el = document.createElement('div');
       el.className = 'falling-phrase';
-      el.innerHTML = `<span class="char-unmatched">${randomText}</span>`;
       el.style.top = '0px';
-
-      gameArea.appendChild(el);
+      renderPhrase(el, text, 0);
+      gameArea.replaceChildren(el);
 
       activePhraseObj = {
-        text: randomText,
+        text,
         element: el,
         y: 0,
-        speed: calculateSpeed(randomText)
+        speed: calculateSpeed(text)
       };
 
       typingInput.value = '';
       typingInput.classList.remove('error');
       typingInput.focus();
+    }
+
+    function onPhraseTyped() {
+      const said = { text: activePhraseObj.text };
+      correctScore++;
+      updateScoreUI();
+      if (dialogueMode) {
+        setLineState(currentReplyIndex, 'done');
+        playNextTurn([said]);
+      } else {
+        speak([said]);
+        dropPhrase(getNextPhrase());
+      }
+    }
+
+    function onPhraseMissed() {
+      incorrectScore++;
+      updateScoreUI();
+      if (dialogueMode) {
+        setLineState(currentReplyIndex, 'missed');
+        playNextTurn();
+      } else {
+        dropPhrase(getNextPhrase());
+      }
     }
 
     function updateScoreUI() {
@@ -460,11 +862,7 @@
         activePhraseObj.element.style.top = `${activePhraseObj.y}px`;
 
         const maxBottom = gameArea.clientHeight - activePhraseObj.element.offsetHeight;
-        if (activePhraseObj.y >= maxBottom) {
-          incorrectScore++;
-          updateScoreUI();
-          spawnPhrase();
-        }
+        if (activePhraseObj.y >= maxBottom) onPhraseMissed();
       }
 
       animationFrameId = requestAnimationFrame(gameLoop);
@@ -473,30 +871,36 @@
     typingInput.addEventListener('input', () => {
       if (!activePhraseObj || !isPlaying) return;
 
-      const typed = typingInput.value;
+      const typed = dialogueMode ? toTypeable(typingInput.value) : typingInput.value;
       const target = activePhraseObj.text;
 
       if (typed === target) {
-        correctScore++;
-        updateScoreUI();
-        speakPhrase(target);
-        spawnPhrase();
+        onPhraseTyped();
         return;
       }
 
       if (target.startsWith(typed)) {
         typingInput.classList.remove('error');
-        const matchedPart = target.slice(0, typed.length);
-        const remainingPart = target.slice(typed.length);
-        activePhraseObj.element.innerHTML =
-          `<span class="char-matched">${matchedPart}</span><span class="char-unmatched">${remainingPart}</span>`;
+        renderPhrase(activePhraseObj.element, target, typed.length);
       } else {
         typingInput.classList.add('error');
       }
     });
 
+    function stopGame() {
+      cancelAnimationFrame(animationFrameId);
+      isPlaying = false;
+      activePhraseObj = null;
+      gameArea.replaceChildren();
+      typingInput.value = '';
+      typingInput.classList.remove('error');
+      typingInput.disabled = true;
+      typingInput.placeholder = "Click 'Start / Restart' and type the phrase...";
+    }
+
     function startGame() {
       cancelAnimationFrame(animationFrameId);
+      silence();
       correctScore = 0;
       incorrectScore = 0;
       updateScoreUI();
@@ -504,7 +908,15 @@
       typingInput.disabled = false;
       typingInput.placeholder = "Type the phrase...";
       lastTimestamp = 0;
-      spawnPhrase();
+
+      if (dialogueMode) {
+        renderDialogue();
+        nextLineIndex = 0;
+        playNextTurn();
+      } else {
+        dropPhrase(getNextPhrase());
+      }
+
       animationFrameId = requestAnimationFrame(gameLoop);
     }
 
