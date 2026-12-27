@@ -105,8 +105,8 @@
           Score (correct <span id="correct-count" class="correct">0</span> incorrect <span id="incorrect-count" class="incorrect">0</span>)
         </div>
         <div class="controls">
-          <button type="button" id="mode-btn" title="Switch between normal and dialogue mode">🧱 Mode: Normal</button>
-          <button id="voice-btn" title="Toggle voice pronunciation">🔊 Voice: On</button>
+          <button type="button" id="mode-btn" title="Switch between normal and dialogue mode">Mode: Normal</button>
+          <button id="voice-btn" title="Toggle voice pronunciation">Voice: On</button>
           <select id="theme-select" class="theme-select" aria-label="Select phrase theme" title="Phrase theme">
             <option value="everyday">Everyday</option>
             <option value="travel">Travel</option>
@@ -118,6 +118,7 @@
             <option value="custom" disabled>Custom JSON</option>
           </select>
           <select id="dialogue-select" class="theme-select" aria-label="Select dialogue" title="Dialogue" hidden></select>
+          <button type="button" id="dialogue-role-btn" title="Switch which speaker you play as" aria-pressed="false" hidden>Begin: You</button>
           <button type="button" id="json-upload-btn" class="file-label">Load JSON</button>
           <input type="file" id="json-upload" accept=".json">
           <button type="button" id="json-example-btn" title="Download a commented example of the dialogue JSON" hidden>Example JSON</button>
@@ -321,9 +322,11 @@
 // Коментарі // і /* */ у цьому файлі дозволені: сторінка прибирає їх під час імпорту.
 [
   // Файл - це список діалогів. Кожен діалог - окремий блок { ... }.
+  // "level": "easy", "mid" або "hard". Якщо поля немає, діалог буде позначено як easy.
   {
     // Назва, яку видно у випадаючому списку.
     "title": "At the café",
+    "level": "easy",
 
     // Ваша роль. Репліки цього учасника падають, і їх треба набрати.
     // Має точно збігатися з одним зі "speaker" нижче.
@@ -348,33 +351,216 @@
   },
 
   {
+    "title": "At the bus stop",
+    "level": "easy",
+    "me": "Maya",
+    "lines": [
+      { "speaker": "Maya", "text": "Excuse me, does this bus go to the city centre?" },
+      { "speaker": "Driver", "text": "Yes, it does. You'll want the number twelve." },
+      { "speaker": "Maya", "text": "Great. Where should I get off?" },
+      { "speaker": "Driver", "text": "Get off at the library. It's just after the park." },
+      { "speaker": "Maya", "text": "Is the library far from the station?" },
+      { "speaker": "Driver", "text": "No, it's about a five-minute walk." },
+      { "speaker": "Maya", "text": "Can I pay by card?" },
+      { "speaker": "Driver", "text": "Of course. Just tap your card here." },
+      { "speaker": "Maya", "text": "Thanks for your help." },
+      { "speaker": "Driver", "text": "No problem. Have a good day!" }
+    ]
+  },
+
+  {
+    "title": "Borrowing a charger",
+    "level": "easy",
+    "me": "Mia",
+    "lines": [
+      { "speaker": "Mia", "text": "Hey, can I borrow your charger for a minute?" },
+      { "speaker": "Ben", "text": "Sure. What kind of phone do you have?" },
+      { "speaker": "Mia", "text": "An iPhone. Do you have the right cable?" },
+      { "speaker": "Ben", "text": "I think so. Here you go." },
+      { "speaker": "Mia", "text": "Thanks! I'll give it back before we leave." },
+      { "speaker": "Ben", "text": "No rush. I won't need it until later." },
+      { "speaker": "Mia", "text": "You're a lifesaver." },
+      { "speaker": "Ben", "text": "Anytime." }
+    ]
+  },
+
+  {
+    "title": "Choosing a film",
+    "level": "easy",
+    "me": "Alex",
+    "lines": [
+      { "speaker": "Alex", "text": "Fancy watching a film tonight?" },
+      { "speaker": "Sam", "text": "Sure. What do you want to watch?" },
+      { "speaker": "Alex", "text": "Maybe a comedy. I could use a good laugh." },
+      { "speaker": "Sam", "text": "Good idea. Do you want to stay in or go out?" },
+      { "speaker": "Alex", "text": "Let's stay in. It's cold outside." },
+      { "speaker": "Sam", "text": "Okay. I'll make some popcorn." },
+      { "speaker": "Alex", "text": "Great. Can you pick the film?" },
+      { "speaker": "Sam", "text": "How about this one? It's only an hour and a half." },
+      { "speaker": "Alex", "text": "That works for me. I'll be there in ten minutes." },
+      { "speaker": "Sam", "text": "Perfect. See you soon." }
+    ]
+  },
+
+  {
     "title": "Hotel check-in",
+    "level": "mid",
     "me": "Guest",
     "lines": [
       { "speaker": "Receptionist", "text": "Good evening. How can I help you?" },
-      { "speaker": "Guest", "text": "Hi, I have a reservation for two nights." },
+      { "speaker": "Guest", "text": "Hi, I have a reservation for two nights, but I think the booking might be under my partner's name." },
       { "speaker": "Receptionist", "text": "May I have your last name, please?" },
       { "speaker": "Guest", "text": "It's Miller. I booked it online." },
-      { "speaker": "Receptionist", "text": "Thank you. Here is your key. You're in room 214." },
-      { "speaker": "Guest", "text": "Is breakfast included?" },
-      { "speaker": "Receptionist", "text": "Yes, it's served from seven to ten." },
-      { "speaker": "Guest", "text": "Perfect. Thanks for your help." }
+      { "speaker": "Receptionist", "text": "I found it. You're in a double room on the second floor, and breakfast is included with your stay." },
+      { "speaker": "Guest", "text": "That's great. Could you also let me know where breakfast is served and what time it starts?" },
+      { "speaker": "Receptionist", "text": "It's in the dining room just past the lobby, from seven until ten. If you're heading out early, we can arrange a takeaway breakfast." },
+      { "speaker": "Guest", "text": "Thanks, that's good to know. Would it be possible to leave our bags here after checkout tomorrow?" },
+      { "speaker": "Receptionist", "text": "Of course. We can store them at reception until you come back." },
+      { "speaker": "Guest", "text": "Perfect. Is there anything else I need to know about the room?" },
+      { "speaker": "Receptionist", "text": "The Wi-Fi details are on your key card, and checkout is at eleven. Just give us a call if you need anything." },
+      { "speaker": "Guest", "text": "Brilliant. Thanks for walking me through everything." }
     ]
   },
 
   {
     // Діалог може починатися і з вашої репліки.
     "title": "Weekend plans",
+    "level": "mid",
     "me": "Alex",
     "lines": [
       { "speaker": "Alex", "text": "Hey, are you free this weekend?" },
       { "speaker": "Sam", "text": "I think so. What do you have in mind?" },
-      { "speaker": "Alex", "text": "I was thinking we could go hiking." },
-      { "speaker": "Sam", "text": "I'd love to! What if it rains, though?" },
-      { "speaker": "Alex", "text": "Then we can go to the movies instead." },
-      { "speaker": "Sam", "text": "Deal. What time should we meet?" },
+      { "speaker": "Alex", "text": "I was thinking we could go hiking on Saturday, as long as the weather holds up." },
+      { "speaker": "Sam", "text": "I'd love to. I haven't been out of town in ages, although I'm not sure what the forecast looks like." },
+      { "speaker": "Alex", "text": "It might rain in the morning, but it should clear up by lunchtime. We could take the later bus if you don't want to get up too early." },
+      { "speaker": "Sam", "text": "That works for me. If it keeps raining, though, I'd rather not spend the whole day getting soaked." },
+      { "speaker": "Alex", "text": "Fair enough. We can keep an eye on the forecast and go to the movies instead if the weather turns." },
+      { "speaker": "Sam", "text": "Sounds like a plan. Should I bring anything besides a jacket and some water?" },
+      { "speaker": "Alex", "text": "A pair of decent shoes would help, and I'll bring snacks so we don't have to stop on the way." },
+      { "speaker": "Sam", "text": "Deal. What time should we meet, and where do we catch the bus?" },
       { "speaker": "Alex", "text": "Let's meet at ten by the station." },
-      { "speaker": "Sam", "text": "See you there!" }
+      { "speaker": "Sam", "text": "Perfect. I'll text you on Friday once I've checked the forecast. See you then!" }
+    ]
+  },
+
+  {
+    "title": "Changing a delivery",
+    "level": "mid",
+    "me": "Customer",
+    "lines": [
+      { "speaker": "Agent", "text": "Thanks for calling. How can I help?" },
+      { "speaker": "Customer", "text": "Hi, I'm calling about a parcel that's due this afternoon. I won't be home, so I was hoping to change the delivery." },
+      { "speaker": "Agent", "text": "I can look into that. Do you have the tracking number?" },
+      { "speaker": "Customer", "text": "I've got the email open. The number ends in 4821." },
+      { "speaker": "Agent", "text": "Thanks. I can see it's already out for delivery, so I can't change the address today." },
+      { "speaker": "Customer", "text": "That's fine. Could you leave it with my neighbour, if they're in?" },
+      { "speaker": "Agent", "text": "We can do that, but I'll need their flat number and permission to leave the parcel there." },
+      { "speaker": "Customer", "text": "It's flat twelve, next door. I'll message them now and check they're home." },
+      { "speaker": "Agent", "text": "No problem. If they don't answer, the driver can take it to the collection point nearby." },
+      { "speaker": "Customer", "text": "How will I know where it's gone?" },
+      { "speaker": "Agent", "text": "We'll send you a text as soon as the driver updates the delivery." },
+      { "speaker": "Customer", "text": "Great. I'd rather pick it up tomorrow than have it sent back." },
+      { "speaker": "Agent", "text": "Absolutely. I'll add your neighbour as the first option and keep the collection point as a backup." },
+      { "speaker": "Customer", "text": "Thanks for sorting that out. I appreciate it." }
+    ]
+  },
+
+  {
+    "title": "Meeting a new teammate",
+    "level": "mid",
+    "me": "Jordan",
+    "lines": [
+      { "speaker": "Jordan", "text": "Hey, you must be Priya. I'm Jordan from product design." },
+      { "speaker": "Priya", "text": "That's me. Nice to meet you. I've heard your team is working on the new booking flow." },
+      { "speaker": "Jordan", "text": "We are, although we're still figuring out how it should work for people who book at the last minute." },
+      { "speaker": "Priya", "text": "I used to work on that kind of feature, so let me know if it would help to talk through a few ideas." },
+      { "speaker": "Jordan", "text": "That'd be great. I'm still getting up to speed, and some of the handover notes are a bit out of date." },
+      { "speaker": "Priya", "text": "I know what you mean. I can walk you through the latest decisions after the stand-up, if you've got time." },
+      { "speaker": "Jordan", "text": "I have a call at two, but I should be free before then. Would half past one work?" },
+      { "speaker": "Priya", "text": "It should. I'll send over the latest mock-ups first, so you've got a chance to look them over." },
+      { "speaker": "Jordan", "text": "Thanks. I'll make a note of any questions, and we can go through them together." },
+      { "speaker": "Priya", "text": "Sounds good. And if anything's unclear before then, just drop me a message." },
+      { "speaker": "Jordan", "text": "Will do. It's nice to know who to ask instead of guessing." },
+      { "speaker": "Priya", "text": "Absolutely. We've all been the new person at some point." }
+    ]
+  },
+
+  {
+    "title": "Concert plans change",
+    "level": "hard",
+    "me": "Alex",
+    "lines": [
+      { "speaker": "Taylor", "text": "Hey, are we still on for the concert tonight? I just got a message saying the doors are opening an hour later." },
+      { "speaker": "Alex", "text": "I saw that. Apparently, one of the bands got held up on the motorway, so the whole schedule has been pushed back." },
+      { "speaker": "Taylor", "text": "That's a pain. I was going to head straight from work, but if we're not going in until nine, I might as well go home first." },
+      { "speaker": "Alex", "text": "That makes sense. I was wondering whether we should grab something to eat nearby rather than queue up for overpriced food inside." },
+      { "speaker": "Taylor", "text": "Definitely. There's a place around the corner that does quick noodles, unless it's packed because of the game." },
+      { "speaker": "Alex", "text": "We could book a table, but I don't know if they take bookings this late. Want me to give them a call while you're on your way?" },
+      { "speaker": "Taylor", "text": "That'd be great. If they can't fit us in, we can always pick something up and eat in the park, as long as it doesn't start raining again." },
+      { "speaker": "Alex", "text": "I'll check the forecast too. Either way, let's meet outside the station at half past seven, so we've got time to sort it out." },
+      { "speaker": "Taylor", "text": "Perfect. I'll message you when I leave the office; traffic's been all over the place this week." },
+      { "speaker": "Alex", "text": "No rush. Just let me know if you're running late, and I'll find somewhere nearby to wait." },
+      { "speaker": "Taylor", "text": "Will do. Thanks for being so laid-back about it. I'll see you soon." }
+    ]
+  },
+
+  {
+    "title": "Reworking the deadline",
+    "level": "hard",
+    "me": "Maya",
+    "lines": [
+      { "speaker": "Jordan", "text": "I know we said we'd have the first draft ready by Friday, but the client has just moved the review up to Thursday afternoon." },
+      { "speaker": "Maya", "text": "I saw the email. If we try to squeeze everything in, we'll end up polishing the wrong parts and rushing through the bits they actually asked us to rethink." },
+      { "speaker": "Jordan", "text": "Exactly. I don't want to raise the alarm unnecessarily, but the new timeline means we need to decide what can realistically be finished before the meeting." },
+      { "speaker": "Maya", "text": "Could we send them the revised outline first and be upfront that the visuals are still in progress? That way, they can tell us if we're heading in the right direction." },
+      { "speaker": "Jordan", "text": "Possibly. I'm just wary of sharing something half-baked, especially after they asked us to come back with a clearer recommendation rather than another set of options." },
+      { "speaker": "Maya", "text": "Fair point, although if we wait until everything is polished, we may lose the chance to get useful feedback while there's still time to act on it." },
+      { "speaker": "Jordan", "text": "What if we finish the core recommendation today, then add a short note explaining which details we're still checking? It wouldn't be final, but at least they'd have something concrete to respond to." },
+      { "speaker": "Maya", "text": "That sounds workable. I can tidy up the data section, provided you have time to check the assumptions behind the forecast." },
+      { "speaker": "Jordan", "text": "I can do that this afternoon. If anything doesn't hold up, I'll flag it rather than trying to make the numbers look more certain than they are." },
+      { "speaker": "Maya", "text": "Good. I'll let the client know what they'll see tomorrow and make sure they understand where we need their input." },
+      { "speaker": "Jordan", "text": "Thanks. I know the change is frustrating, but if we agree on the priorities now, we should be able to keep the important parts on track." },
+      { "speaker": "Maya", "text": "Agreed. Let's split up the work, check in after lunch, and adjust the plan if anything unexpected comes up." }
+    ]
+  },
+
+  {
+    "title": "A missed flight connection",
+    "level": "hard",
+    "me": "Riley",
+    "lines": [
+      { "speaker": "Chris", "text": "I just got off the phone with the airline. They said the delay was outside their control, so they won't cover a hotel unless the next flight is cancelled too." },
+      { "speaker": "Riley", "text": "That's frustrating, especially since we booked the connection through them. Did they say whether our bags will be transferred automatically?" },
+      { "speaker": "Chris", "text": "They said they should be, but I'd rather confirm at the desk than assume they'll make it onto the later flight." },
+      { "speaker": "Riley", "text": "Agreed. If we can get seats on the morning flight, we might be better off staying near the airport instead of taking a chance on a late connection tonight." },
+      { "speaker": "Chris", "text": "That's what I was thinking, though the agent made it sound as if there are only a few seats left and they can't hold them without rebooking us." },
+      { "speaker": "Riley", "text": "Could we ask them to put us on the standby list while we decide? It would at least give us a backup if someone doesn't show up." },
+      { "speaker": "Chris", "text": "I'll ask. I don't want to book a hotel until we know for sure whether the airline will cover it." },
+      { "speaker": "Riley", "text": "Fair enough. Let's get everything in writing, including what they said about the bags, so we're not trying to sort it out from memory later." },
+      { "speaker": "Chris", "text": "Good call. I'll take a photo of the new itinerary and save the message they sent, just in case we have to talk to customer service again." },
+      { "speaker": "Riley", "text": "Once we've got that, we can compare the options and work out whether getting home tonight is worth the extra cost." },
+      { "speaker": "Chris", "text": "Exactly. I'd rather arrive late with our bags than save an hour and spend the next day chasing them." },
+      { "speaker": "Riley", "text": "Let's head to the desk now, before the queue gets any longer. We can figure out the hotel once we know what the airline can actually offer." }
+    ]
+  },
+
+  {
+    "title": "Talking about the noise",
+    "level": "hard",
+    "me": "Nina",
+    "lines": [
+      { "speaker": "Omar", "text": "Hey, have you got a minute? I wanted to talk about the noise from upstairs; I know it's awkward, but it's been keeping me up most nights." },
+      { "speaker": "Nina", "text": "Of course. I heard it too the other evening, although I thought it was just because they had people over." },
+      { "speaker": "Omar", "text": "That's what I assumed at first, but it's been happening during the week as well, sometimes after midnight, and I've got early starts." },
+      { "speaker": "Nina", "text": "That sounds rough. Have you spoken to them directly, or do you think we should message the building manager first?" },
+      { "speaker": "Omar", "text": "I haven't said anything yet because I don't want it to come across as a complaint, especially if they don't realize how much sound travels." },
+      { "speaker": "Nina", "text": "Maybe we could leave a friendly note and explain what we've noticed without making it personal. That gives them a chance to sort it out." },
+      { "speaker": "Omar", "text": "I'd be happy to try that, as long as we keep it polite and mention the late-night music rather than accusing them of being inconsiderate." },
+      { "speaker": "Nina", "text": "Absolutely. If it doesn't improve after that, we can make a note of when it happens and speak to the manager together." },
+      { "speaker": "Omar", "text": "Thanks. I was worried you'd think I was being fussy, but I really do need to be rested for work." },
+      { "speaker": "Nina", "text": "Not at all. It's your home too, and we should be able to talk about this without it turning into a big thing." },
+      { "speaker": "Omar", "text": "I'll write something up tonight and show you before I put it under their door." },
+      { "speaker": "Nina", "text": "Sounds good. We can read it over together and make sure it comes across the way you mean it." }
     ]
   }
 ]
@@ -436,6 +622,7 @@
     const dialoguePanel = document.getElementById('dialogue-panel');
     const dialogueLog = document.getElementById('dialogue-log');
     const dialogueSelect = document.getElementById('dialogue-select');
+    const dialogueRoleBtn = document.getElementById('dialogue-role-btn');
     const jsonExampleBtn = document.getElementById('json-example-btn');
 
     let correctScore = 0;
@@ -503,8 +690,13 @@
           throw new Error(`${where}: "me" must be one of the speakers (${speakers}).`);
         }
 
+        const level = item.level === undefined ? 'easy' : item.level;
+        if (!['easy', 'mid', 'hard'].includes(level)) {
+          throw new Error(`${where}: "level" must be "easy", "mid", or "hard".`);
+        }
+
         const title = typeof item.title === 'string' && item.title.trim();
-        return { title: title || where, me, lines };
+        return { title: title || where, me, level, lines };
       });
     }
 
@@ -513,28 +705,51 @@
     const builtInDialogues = readDialogues(parseJson(DIALOGUE_JSON_EXAMPLE));
     let dialogues = [...builtInDialogues];
     let currentDialogue = dialogues[0];
+    let playerSpeaker = currentDialogue.me;
     let dialogueMode = false;
     let nextLineIndex = 0;      // first line that has not been played yet
     let currentReplyIndex = -1; // my line that is falling now
 
     function fillDialogueSelect() {
-      dialogueSelect.replaceChildren(
-        ...dialogues.map((dialogue, i) => new Option(dialogue.title, String(i)))
-      );
+      const levelGroups = ['easy', 'mid', 'hard'].map(level => {
+        const group = document.createElement('optgroup');
+        group.label = `${level[0].toUpperCase()}${level.slice(1)}`;
+        dialogues.forEach((dialogue, index) => {
+          if (dialogue.level === level) {
+            group.append(new Option(dialogue.title, String(index)));
+          }
+        });
+        return group;
+      }).filter(group => group.children.length > 0);
+
+      dialogueSelect.replaceChildren(...levelGroups);
       dialogueSelect.value = String(dialogues.indexOf(currentDialogue));
     }
 
     function addCustomDialogues(custom) {
       dialogues = [...custom, ...builtInDialogues];
       currentDialogue = custom[0];
+      playerSpeaker = currentDialogue.me;
       fillDialogueSelect();
       renderDialogue();
+    }
+
+    function getOtherSpeaker() {
+      return currentDialogue.lines.find(line => line.speaker !== currentDialogue.me)?.speaker;
+    }
+
+    function updateDialogueRoleButton() {
+      const hasOtherSpeaker = Boolean(getOtherSpeaker());
+      dialogueRoleBtn.disabled = !hasOtherSpeaker;
+      dialogueRoleBtn.hidden = !dialogueMode || !hasOtherSpeaker;
+      dialogueRoleBtn.textContent = playerSpeaker === currentDialogue.me ? 'Begin: You' : 'Begin: I';
+      dialogueRoleBtn.setAttribute('aria-pressed', String(playerSpeaker !== currentDialogue.me));
     }
 
     function renderDialogue() {
       dialogueLog.replaceChildren(...currentDialogue.lines.map(line => {
         const row = document.createElement('li');
-        const mine = line.speaker === currentDialogue.me;
+        const mine = line.speaker === playerSpeaker;
         row.className = `dialogue-line upcoming${mine ? ' mine' : ''}`;
 
         const speaker = document.createElement('span');
@@ -555,14 +770,15 @@
 
     // Shows the other person's lines up to my next reply, then drops that reply.
     function playNextTurn(speechBefore = []) {
-      const { lines, me } = currentDialogue;
+      const { lines } = currentDialogue;
+      const me = playerSpeaker;
       const speech = [...speechBefore];
 
       dialogueLog.querySelectorAll('.current').forEach(row => row.classList.remove('current'));
 
       while (nextLineIndex < lines.length && lines[nextLineIndex].speaker !== me) {
         setLineState(nextLineIndex, 'current');
-        speech.push({ text: lines[nextLineIndex].text, pitch: 0.8 });
+        speech.push({ text: lines[nextLineIndex].text, voiceRole: 'reply' });
         nextLineIndex++;
       }
 
@@ -599,10 +815,11 @@
       incorrectScore = 0;
       updateScoreUI();
 
-      modeBtn.textContent = isDialogue ? '💬 Mode: Dialogue' : '🧱 Mode: Normal';
+      modeBtn.textContent = isDialogue ? 'Mode: Dialogue' : 'Mode: Normal';
       playArea.classList.toggle('dialogue-mode', isDialogue);
       dialoguePanel.hidden = !isDialogue;
       dialogueSelect.hidden = !isDialogue;
+      updateDialogueRoleButton();
       jsonExampleBtn.hidden = !isDialogue;
       themeSelect.hidden = isDialogue;
       if (isDialogue) renderDialogue();
@@ -612,10 +829,26 @@
 
     dialogueSelect.addEventListener('change', () => {
       currentDialogue = dialogues[Number(dialogueSelect.value)];
+      playerSpeaker = currentDialogue.me;
+      updateDialogueRoleButton();
+      renderDialogue();
       if (isPlaying) {
         startGame();
       } else {
         setMode(true);
+      }
+    });
+
+    dialogueRoleBtn.addEventListener('click', () => {
+      const otherSpeaker = getOtherSpeaker();
+      if (!otherSpeaker) return;
+
+      playerSpeaker = playerSpeaker === currentDialogue.me ? otherSpeaker : currentDialogue.me;
+      updateDialogueRoleButton();
+      if (isPlaying) {
+        startGame();
+      } else {
+        renderDialogue();
       }
     });
 
@@ -659,29 +892,56 @@
       synth.cancel();
 
       const voices = synth.getVoices();
-      const enVoice =
-        voices.find(v => v.lang === 'en-US') ||
-        voices.find(v => v.lang.toLowerCase().startsWith('en'));
+      const englishVoices = voices.filter(voice => voice.lang.toLowerCase().startsWith('en'));
+      const playerVoice =
+        englishVoices.find(voice => voice.lang.toLowerCase() === 'en-us') ||
+        englishVoices[0];
+      const replyVoice =
+        englishVoices.find(
+          voice => voice !== playerVoice && voice.lang.toLowerCase() !== playerVoice?.lang.toLowerCase()
+        ) ||
+        englishVoices.find(voice => voice !== playerVoice) ||
+        playerVoice;
 
       // Kept in a variable so the browser does not drop utterances that are still queued.
-      activeUtterances = items.map(({ text, pitch = 1.0 }) => {
+      activeUtterances = items.map(({ text, voiceRole = 'player' }) => {
         const utterance = new SpeechSynthesisUtterance(text);
+        const voice = voiceRole === 'reply' ? replyVoice : playerVoice;
         utterance.lang = 'en-US';
         utterance.rate = 0.95;
-        utterance.pitch = pitch;
+        utterance.pitch = 1.0;
         utterance.volume = 1.0;
-        if (enVoice) utterance.voice = enVoice;
-        utterance.onerror = (event) => {
-          console.warn('SpeechSynthesis error:', event.error);
-        };
+        if (voice) {
+          utterance.voice = voice;
+          utterance.lang = voice.lang;
+        }
         return utterance;
       });
+
+      function speakNext(index) {
+        if (!voiceEnabled || requestId !== speechRequestId || index >= activeUtterances.length) return;
+
+        const utterance = activeUtterances[index];
+        let advanced = false;
+        const advance = () => {
+          if (advanced) return;
+          advanced = true;
+          speakNext(index + 1);
+        };
+
+        utterance.onend = advance;
+        utterance.onerror = (event) => {
+          console.warn('SpeechSynthesis error:', event.error);
+          advance();
+        };
+        synth.speak(utterance);
+      }
 
       // Chromium can ignore a fresh utterance if cancel() and speak() happen in the same turn.
       speechTimerId = setTimeout(() => {
         speechTimerId = null;
         if (!voiceEnabled || requestId !== speechRequestId) return;
-        activeUtterances.forEach(utterance => synth.speak(utterance));
+        speakNext(0);
       }, 50);
     }
 
@@ -698,7 +958,7 @@
 
     voiceBtn.addEventListener('click', () => {
       voiceEnabled = !voiceEnabled;
-      voiceBtn.textContent = voiceEnabled ? '🔊 Voice: On' : '🔇 Voice: Off';
+      voiceBtn.textContent = voiceEnabled ? 'Voice: On' : 'Voice: Off';
       voiceBtn.classList.toggle('muted', !voiceEnabled);
       if (!voiceEnabled) silence();
     });
@@ -822,7 +1082,7 @@
     }
 
     function onPhraseTyped() {
-      const said = { text: activePhraseObj.text };
+      const said = { text: activePhraseObj.text, voiceRole: 'player' };
       correctScore++;
       updateScoreUI();
       if (dialogueMode) {
